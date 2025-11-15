@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atodjinou Djosse Martin - Portfolio Full-Stack</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                'primary-orange': '#FF5722',
+                'dark-background': '#0A0A0A',
+                'dark-secondary': '#121212',
+                'highlight': '#1F1F1F',
+                'neon-blue': '#00BFFF', // Nouveau pour l'effet futuriste
+              },
+              animation: {
+                'border-spin': 'borderSpin 4s linear infinite', // Effet pour l'image
+                'slide-in-left': 'slideInLeft 1s ease-out forwards',
+                'slide-in-right': 'slideInRight 1s ease-out forwards',
+                'fade-in': 'fadeIn 1s ease-in forwards',
+                'pulsate': 'pulsate 1.5s infinite',
+              },
+              keyframes: {
+                slideInLeft: {
+                  '0%': { transform: 'translateX(-50px)', opacity: '0' },
+                  '100%': { transform: 'translateX(0)', opacity: '1' },
+                },
+                slideInRight: {
+                  '0%': { transform: 'translateX(50px)', opacity: '0' },
+                  '100%': { transform: 'translateX(0)', opacity: '1' },
+                },
+                fadeIn: {
+                  '0%': { opacity: '0' },
+                  '100%': { opacity: '1' },
+                },
+                pulsate: {
+                    '0%, 100%': { opacity: '1' },
+                    '50%': { opacity: '0.5' },
+                },
+                // Animation pour la bordure futuriste
+                borderSpin: {
+                    '0%': { transform: 'rotate(0deg)' },
+                    '100%': { transform: 'rotate(360deg)' },
+                }
+              }
+            }
+          }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #0A0A0A; 
+            color: #F0F0F0;
+            font-family: sans-serif;
+            scroll-behavior: smooth; 
+            overflow-x: hidden; 
+        }
+        
+        .scroll-down-icon {
+            border: solid #FF5722;
+            border-width: 0 3px 3px 0;
+            display: inline-block;
+            padding: 5px;
+            transform: rotate(45deg);
+            -webkit-transform: rotate(45deg);
+        }
+
+        /* Effet spécial sur la photo de profil */
+        .holographic-frame {
+            position: relative;
+            z-index: 10;
+            padding: 5px;
+        }
+        .holographic-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: conic-gradient(from 0deg, #FF5722, #0A0A0A, #00BFFF, #0A0A0A, #FF5722);
+            padding: 3px; 
+            border-radius: 9999px; /* Carré/Rectangle pour l'image */
+            z-index: -1;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            animation: borderSpin 4s linear infinite;
+        }
+        
+        /* Assure que l'image est bien contenue */
+        .holographic-frame img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 9999px;
+            border: 2px solid #1F1F1F;
+        }
+        
+        .project-modal {
+            display: none; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95); 
+            z-index: 50;
+            overflow-y: auto;
+            backdrop-filter: blur(5px); 
+        }
+        
+        /* Animation d'entrée des sections au scroll (Intersection Observer) */
+        .animated-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .animated-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Graphiques de Compétences (simulés) */
+        .skill-circle {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            background: radial-gradient(circle at 50% 50%, #121212 60%, transparent 60%);
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(255, 87, 34, 0.4);
+        }
+        .skill-circle::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(var(--skill-color) var(--skill-percent), #1F1F1F var(--skill-percent));
+            z-index: -1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="fixed top-0 left-0 w-full z-30 bg-dark-background/95 shadow-xl backdrop-blur-sm border-b border-gray-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center py-5 px-6 lg:px-8">
+            <div class="text-2xl font-extrabold text-primary-orange flex items-center transform hover:scale-105 transition-transform duration-300">
+                <i class="fas fa-terminal mr-2"></i> Martin
+            </div>
+
+            <nav class="hidden md:block">
+                <ul class="flex space-x-8">
+                    <li><a href="#home" class="text-white hover:text-primary-orange transition-all duration-300 font-semibold uppercase relative group">Home<span class="absolute left-0 bottom-0 w-full h-0.5 bg-primary-orange scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span></a></li>
+                    <li><a href="#about" class="text-white hover:text-primary-orange transition-all duration-300 font-semibold uppercase relative group">About<span class="absolute left-0 bottom-0 w-full h-0.5 bg-primary-orange scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span></a></li>
+                    <li><a href="#services" class="text-white hover:text-primary-orange transition-all duration-300 font-semibold uppercase relative group">Services<span class="absolute left-0 bottom-0 w-full h-0.5 bg-primary-orange scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span></a></li>
+                    <li><a href="#advanced-skills" class="text-white hover:text-primary-orange transition-all duration-300 font-semibold uppercase relative group">Skills<span class="absolute left-0 bottom-0 w-full h-0.5 bg-primary-orange scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span></a></li>
+                    <li><a href="#portfolio" class="text-white hover:text-primary-orange transition-all duration-300 font-semibold uppercase relative group">Portfolio<span class="absolute left-0 bottom-0 w-full h-0.5 bg-primary-orange scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span></a></li>
+                    <li><a href="#contact" class="text-white hover:text-primary-orange transition-all duration-300 font-semibold uppercase relative group">Contact<span class="absolute left-0 bottom-0 w-full h-0.5 bg-primary-orange scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span></a></li>
+                </ul>
+            </nav>
+            
+            <button id="mobile-menu-button" class="md:hidden text-primary-orange text-2xl p-2 rounded-md hover:bg-highlight transition-colors z-40">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-dark-background/95 border-t border-gray-800 py-4 shadow-xl z-30">
+            <ul class="flex flex-col space-y-3 px-6">
+                <li><a href="#home" class="block py-2 text-white hover:text-primary-orange transition-colors font-semibold uppercase border-b border-gray-700">Home</a></li>
+                <li><a href="#about" class="block py-2 text-white hover:text-primary-orange transition-colors font-semibold uppercase border-b border-gray-700">About</a></li>
+                <li><a href="#services" class="block py-2 text-white hover:text-primary-orange transition-colors font-semibold uppercase border-b border-gray-700">Services</a></li>
+                <li><a href="#advanced-skills" class="block py-2 text-white hover:text-primary-orange transition-colors font-semibold uppercase border-b border-gray-700">Skills</a></li>
+                <li><a href="#portfolio" class="block py-2 text-white hover:text-primary-orange transition-colors font-semibold uppercase border-b border-gray-700">Portfolio</a></li>
+                <li><a href="#contact" class="block py-2 text-white hover:text-primary-orange transition-colors font-semibold uppercase">Contact</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <section id="home" class="min-h-screen pt-32 text-white relative">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row h-full">
+            
+            <div class="flex-1 flex flex-col justify-center p-6 lg:p-8 md:border-l-4 border-primary-orange animate-slide-in-left" style="animation-delay: 0.5s;">
+                <p class="text-primary-orange font-bold uppercase mb-2 text-sm md:text-base flex items-center">
+                    <i class="fas fa-hand-peace mr-2"></i> HELLO, I'M
+                </p>
+                <h1 class="text-5xl lg:text-8xl font-black uppercase leading-tight mb-4 tracking-tighter">
+                    Atodjinou <br><span class="text-primary-orange">Djosse Martin</span>
+                </h1>
+                <p class="text-lg lg:text-2xl text-gray-300 mb-8 font-light">
+                    Développeur Full-Stack (Motivé et orienté performance)
+                </p>
+
+                <div class="flex space-x-4">
+                    <a href="#portfolio" class="bg-primary-orange text-dark-background px-8 py-3 rounded-full font-semibold uppercase hover:bg-orange-600 transition-colors flex items-center justify-center shadow-lg transform hover:scale-105">
+                        <i class="fas fa-laptop-code mr-2"></i> Mon Travail
+                    </a>
+                </div>
+                
+                <div class="mt-16 text-primary-orange text-2xl cursor-pointer animate-bounce-custom w-10 mx-auto md:mx-0">
+                    <a href="#about"><i class="scroll-down-icon"></i></a>
+                </div>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center p-6 md:p-0 relative min-h-[300px] md:min-h-[calc(100vh-128px)] overflow-hidden">
+                <div id="profile-container" class="holographic-frame w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full shadow-2xl">
+                    <img 
+                        id="profile-image"
+                        src="https://placehold.co/400x400/121212/FF5722?text=PROFILE+PHOTO" 
+                        alt="Photo de profil de Martin" 
+                        class="w-full h-full object-cover"
+                    />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 bg-dark-secondary text-white max-w-7xl mx-auto px-6 lg:px-8 animated-section">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            
+            <div class="relative order-2 lg:order-1">
+                <img 
+                    src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" 
+                    alt="Bureau de codage" 
+                    class="w-full h-auto object-cover rounded-lg shadow-xl border-2 border-primary-orange"
+                />
+                
+                <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 bg-dark-background border-4 border-primary-orange p-4 text-center rounded-lg transition-transform duration-500 hover:scale-110">
+                    <p class="text-5xl font-extrabold text-primary-orange leading-none">02</p>
+                    <p class="uppercase text-sm mt-1">Years of <br/> Experience</p>
+                </div>
+            </div>
+
+            <div class="pt-8 order-1 lg:order-2">
+                <h2 class="text-3xl font-black uppercase mb-4 text-white flex items-center">
+                    <i class="fas fa-user-tie mr-2 text-primary-orange"></i> Mon Profil
+                </h2>
+                <p class="text-gray-400 mb-8 leading-relaxed">
+                    Développeur Full-Stack motivé et orienté performance, avec une expérience confirmée dans la réalisation de cinq sites web professionnels. Maîtrise avancée des environnements de déploiement Vercel et Netlify, ainsi que des outils de gestion de version Git et GitHub. Compétent dans l’utilisation de VS Code et spécialisé dans le développement d’interfaces modernes grâce à React, HTML (que je maîtrise parfaitement), Tailwind CSS, JavaScript et Bootstrap. Disposant de bases solides en Python, je suis capable de contribuer à des projets variés allant du front-end au back-end. Rigoureux, autonome et orienté résultats, je m’engage à concevoir et livrer des solutions numériques fiables, optimisées et alignées sur les objectifs opérationnels des organisations.
+                </p>
+
+                <div class="mb-8 space-y-4">
+                    <div class="skill-bar">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-gray-300 font-semibold uppercase flex items-center"><i class="fab fa-html5 mr-2 text-orange-600"></i> HTML5</span>
+                            <span class="text-primary-orange font-bold">100%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div class="bg-primary-orange h-2.5 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-gray-300 font-semibold uppercase flex items-center"><i class="fab fa-react mr-2 text-blue-400"></i> React</span>
+                            <span class="text-primary-orange font-bold">95%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div class="bg-primary-orange h-2.5 rounded-full" style="width: 95%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-gray-300 font-semibold uppercase flex items-center"><i class="fab fa-tailwind mr-2 text-cyan-400"></i> Tailwind CSS</span>
+                            <span class="text-primary-orange font-bold">90%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div class="bg-primary-orange h-2.5 rounded-full" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <div class="flex space-x-4">
+                    <a href="#contact" class="bg-primary-orange text-dark-background px-6 py-3 rounded-full font-semibold uppercase hover:bg-orange-600 transition-colors flex items-center justify-center shadow-lg transform hover:scale-105">
+                        <i class="fas fa-handshake mr-2"></i> Hire Me!
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="services" class="py-20 bg-dark-background text-white max-w-7xl mx-auto px-6 lg:px-8 animated-section">
+        <div class="text-center mb-12">
+            <p class="text-primary-orange font-bold uppercase flex items-center justify-center"><i class="fas fa-cubes mr-2"></i> Ce que je fais</p>
+            <h2 class="text-4xl font-black uppercase mt-2">Mes Services</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="p-8 bg-highlight rounded-xl shadow-2xl border-b-4 border-primary-orange transform transition-transform duration-300 hover:scale-105 group">
+                <i class="fas fa-code text-5xl text-primary-orange mb-4 group-hover:animate-bounce-custom"></i>
+                <h3 class="text-2xl font-bold mb-3">Développement Frontend</h3>
+                <p class="text-gray-400">Création d'interfaces utilisateur modernes et responsives avec React, Tailwind CSS et JavaScript, assurant la meilleure expérience utilisateur.</p>
+            </div>
+            <div class="p-8 bg-highlight rounded-xl shadow-2xl border-b-4 border-primary-orange transform transition-transform duration-300 hover:scale-105 group">
+                <i class="fas fa-server text-5xl text-primary-orange mb-4 group-hover:animate-pulsate"></i>
+                <h3 class="text-2xl font-bold mb-3">Backend & API (Python)</h3>
+                <p class="text-gray-400">Mise en place de bases de données et de logiques côté serveur robustes. Bases solides en Python pour des solutions évolutives.</p>
+            </div>
+            <div class="p-8 bg-highlight rounded-xl shadow-2xl border-b-4 border-primary-orange transform transition-transform duration-300 hover:scale-105 group">
+                <i class="fas fa-cloud-upload-alt text-5xl text-primary-orange mb-4"></i>
+                <h3 class="text-2xl font-bold mb-3">Déploiement & DevOps</h3>
+                <p class="text-gray-400">Maîtrise de l'intégration continue et du déploiement (CI/CD) sur Vercel, Netlify et Git/GitHub pour une livraison rapide et fiable.</p>
+            </div>
+        </div>
+    </section>
+    
+    <section id="advanced-skills" class="py-20 bg-dark-secondary text-white max-w-7xl mx-auto px-6 lg:px-8 animated-section">
+       <div class="text-center mb-12">
+            <p class="text-primary-orange font-bold uppercase flex items-center justify-center"><i class="fas fa-chart-line mr-2"></i> Matrice de Compétences</p>
+            <h2 class="text-4xl font-black uppercase mt-2">Expertise Technique Approfondie</h2>
+        </div>
+        
+        <div class="flex flex-wrap justify-center gap-12 py-10">
+            
+            <div class="skill-circle" style="--skill-percent: 100%; --skill-color: #E34F26;">
+                <div class="text-center">
+                    <i class="fab fa-html5 text-4xl mb-1 text-orange-600"></i>
+                    <p class="uppercase text-sm">HTML</p>
+                    <p class="text-primary-orange text-xs">100%</p>
+                </div>
+            </div>
+            
+            <div class="skill-circle" style="--skill-percent: 95%; --skill-color: #61DAFB;">
+                <div class="text-center">
+                    <i class="fab fa-react text-4xl mb-1 text-neon-blue"></i>
+                    <p class="uppercase text-sm">React</p>
+                    <p class="text-primary-orange text-xs">95%</p>
+                </div>
+            </div>
+            
+            <div class="skill-circle" style="--skill-percent: 90%; --skill-color: #06B6D4;">
+                <div class="text-center">
+                    <i class="fab fa-tailwind text-4xl mb-1 text-cyan-400"></i>
+                    <p class="uppercase text-sm">Tailwind</p>
+                    <p class="text-primary-orange text-xs">90%</p>
+                </div>
+            </div>
+            
+            <div class="skill-circle" style="--skill-percent: 85%; --skill-color: #F7DF1E;">
+                <div class="text-center">
+                    <i class="fab fa-js-square text-4xl mb-1 text-yellow-500"></i>
+                    <p class="uppercase text-sm">JavaScript</p>
+                    <p class="text-primary-orange text-xs">85%</p>
+                </div>
+            </div>
+            
+            <div class="skill-circle" style="--skill-percent: 70%; --skill-color: #3776AB;">
+                <div class="text-center">
+                    <i class="fab fa-python text-4xl mb-1 text-blue-700"></i>
+                    <p class="uppercase text-sm">Python</p>
+                    <p class="text-primary-orange text-xs">70%</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="py-20 bg-dark-background text-white max-w-7xl mx-auto px-6 lg:px-8 animated-section">
+        <div class="text-center mb-12">
+            <p class="text-primary-orange font-bold uppercase flex items-center justify-center"><i class="fas fa-project-diagram mr-2"></i> Portfolio Élite</p>
+            <h2 class="text-4xl font-black uppercase mt-2">Mes Réalisations Récents</h2>
+        </div>
+
+        <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+    </section>
+    
+    <section id="testimonials" class="py-20 bg-dark-secondary text-white animated-section">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <p class="text-primary-orange font-bold uppercase flex items-center justify-center"><i class="fas fa-star mr-2"></i> Confiance et Résultats</p>
+                <h2 class="text-4xl font-black uppercase mt-2">Ce qu'ils disent de moi</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="p-6 bg-highlight rounded-xl shadow-lg border border-gray-800 transition-shadow duration-300 hover:shadow-primary-orange/50">
+                    <i class="fas fa-quote-left text-primary-orange text-3xl mb-4"></i>
+                    <p class="italic text-gray-300 mb-4">"Martin a livré notre site en avance et le résultat a dépassé nos attentes. Le niveau de détail sur le responsive était impressionnant."</p>
+                    <p class="font-bold text-white">- Francois Atepkemi, CEO CCGS Expertise</p>
+                </div>
+                <div class="p-6 bg-highlight rounded-xl shadow-lg border border-gray-800 transition-shadow duration-300 hover:shadow-primary-orange/50">
+                    <i class="fas fa-quote-left text-primary-orange text-3xl mb-4"></i>
+                    <p class="italic text-gray-300 mb-4">"Sa maîtrise de React et Tailwind est évidente. Une collaboration fluide et un code propre et performant."</p>
+                    <p class="font-bold text-white">- Jack Lagossou, Chef de Projet Tech</p>
+                </div>
+                <div class="p-6 bg-highlight rounded-xl shadow-lg border border-gray-800 transition-shadow duration-300 hover:shadow-primary-orange/50">
+                    <i class="fas fa-quote-left text-primary-orange text-3xl mb-4"></i>
+                    <p class="italic text-gray-300 mb-4">"Très orienté solutions. Il a rapidement trouvé des alternatives efficaces à nos problèmes de déploiement complexes."</p>
+                    <p class="font-bold text-white">- Julien aliho, CTO</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-20 bg-dark-background text-white max-w-7xl mx-auto px-6 lg:px-8 animated-section">
+        <div class="text-center mb-12">
+            <p class="text-primary-orange font-bold uppercase flex items-center justify-center"><i class="fas fa-headset mr-2"></i> Contactez-moi</p>
+            <h2 class="text-4xl font-black uppercase mt-2">Démarrons Votre Projet</h2>
+        </div>
+
+        <div class="max-w-4xl mx-auto p-8 border-2 border-primary-orange rounded-xl shadow-2xl bg-dark-secondary/50">
+            <form action="VOTRE_ENDPOINT_DE_FORMULAIRE" method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <input type="text" name="name" placeholder="Votre Nom" required class="w-full bg-gray-900 border border-gray-700 text-white p-4 rounded-lg focus:border-primary-orange focus:ring-1 focus:ring-primary-orange focus:outline-none transition-colors"/>
+                    <input type="email" name="email" placeholder="Votre Email" required class="w-full bg-gray-900 border border-gray-700 text-white p-4 rounded-lg focus:border-primary-orange focus:ring-1 focus:ring-primary-orange focus:outline-none transition-colors"/>
+                </div>
+                
+                <input type="text" name="subject" placeholder="Sujet" required class="w-full bg-gray-900 border border-gray-700 text-white p-4 rounded-lg focus:border-primary-orange focus:ring-1 focus:ring-primary-orange focus:outline-none transition-colors"/>
+
+                <textarea name="message" placeholder="Votre Message" rows="5" required class="w-full bg-gray-900 border border-gray-700 text-white p-4 rounded-lg focus:border-primary-orange focus:ring-1 focus:ring-primary-orange focus:outline-none resize-none transition-colors"></textarea>
+
+                <button type="submit" class="bg-primary-orange text-dark-background w-full px-8 py-3 rounded-full font-semibold uppercase text-lg hover:bg-orange-600 transition-colors transform hover:scale-[1.02] shadow-xl">
+                    <i class="fas fa-paper-plane mr-2"></i> Envoyer le Message
+                </button>
+            </form>
+        </div>
+        
+        <p class="text-center text-gray-500 mt-8 flex items-center justify-center">
+            <i class="fas fa-link mr-2 text-primary-orange"></i> Vous pouvez également me contacter directement via <a href="#" class="text-primary-orange hover:underline ml-1">LinkedIn</a> ou par email.
+        </p>
+    </section>
+
+    <footer class="py-8 text-center text-gray-500 border-t border-gray-800 bg-dark-secondary">
+        <p>&copy; 2024 Djosse Déo-Gracias Martin. All rights reserved. <span class="text-primary-orange font-semibold">| Full-Stack Developer</span></p>
+    </footer>
+
+    <div id="project-modal" class="project-modal" aria-modal="true" role="dialog">
+        <div class="flex justify-center items-center h-full p-4">
+            <div id="modal-content" class="bg-dark-secondary border-2 border-primary-orange w-full max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl shadow-2xl relative transform transition-all duration-500 scale-95 opacity-0" onclick="event.stopPropagation()">
+                </div>
+        </div>
+    </div>
+
+
+    <script>
+        // DONNÉES GLOBALES (pour faciliter la gestion)
+        const globalConfig = {
+            // --- CHANGEMENT APPLIQUÉ : LIEN LOCAL POUR LA PHOTO DE PROFIL ---
+            profileImageUrl: "Déo.png", 
+        };
+
+        // DONNÉES DES PROJETS (Utilisation de liens d'images de sites pour les previews)
+        const projectsData = [
+            {
+                id: 1,
+                title: "CCGS Expertise",
+                category: "Corporate Website",
+                description: "Site web professionnel conçu pour un cabinet d'expertise. Ce projet met en avant l'intégration d'un design élégant, une structure d'information claire et une navigation optimisée pour le B2B. Technologies : HTML, Tailwind CSS, JavaScript.",
+                // --- CHANGEMENT APPLIQUÉ : LIEN LOCAL POUR LE PROJET 1 ---
+                image_url: "site1.png", 
+                link: "https://www.ccgsexpertise.com/" 
+            },
+            {
+                id: 2,
+                title: "CFORP Bénin ",
+                category: "React / Frontend",
+                description: "Page de destination construite avec React, axée sur la performance et la capture de leads. Optimisée pour le SEO et l'expérience mobile. Déploiement sur Vercel.",
+                // --- CHANGEMENT APPLIQUÉ : LIEN LOCAL POUR LE PROJET 2 ---
+                image_url: "site2.png", 
+                link: "https://eforp-benin.vercel.app/"
+            },
+            {
+                id: 3,
+                title: "Inscription Ceforp Bénin",
+                category: "Form & Workflow",
+                description: "Application d'inscription en ligne dynamique. Démonstration de compétences en gestion de formulaires complexes, validation asynchrone et gestion d'état frontend.",
+                // --- CHANGEMENT APPLIQUÉ : LIEN LOCAL POUR LE PROJET 3 ---
+                image_url: "site3.png", 
+                link: "https://pr-inscription-ceforp-benin.vercel.app/" 
+            },
+            {
+                id: 4,
+                title: "Luncky Test",
+                category: "Development Test",
+                description: "Projet de test de développement (Proof of Concept) permettant d'explorer et de valider de nouvelles technologies (par exemple, une nouvelle librairie d'animation ou un framework CSS).",
+                // --- CHANGEMENT APPLIQUÉ : LIEN LOCAL POUR LE PROJET 4 ---
+                image_url: "site4.png", 
+                link: "https://luncky-test.vercel.app/"
+            },
+            {
+                id: 5,
+                title: "Cforp Bénin V2",
+                category: "Deployment Showcase",
+                description: "Une version alternative ou mise à jour du site Cforp, mettant en évidence la maîtrise des pipelines de déploiement modernes (Vercel) et les optimisations de performance.",
+                // --- CHANGEMENT APPLIQUÉ : LIEN LOCAL POUR LE PROJET 5 ---
+                image_url: "site5.png", 
+                link: "https://cforp-benin.vercel.app/"
+            }
+        ];
+
+        // ÉLÉMENTS DU DOM
+        const projectGrid = document.getElementById('project-grid');
+        const projectModal = document.getElementById('project-modal');
+        const modalContent = document.getElementById('modal-content');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const profileImage = document.getElementById('profile-image');
+
+        // --- GESTION DU MENU MOBILE (inchangée) ---
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = mobileMenuButton.querySelector('i');
+            if (mobileMenu.classList.contains('hidden')) {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileMenuButton.querySelector('i').classList.remove('fa-times');
+                mobileMenuButton.querySelector('i').classList.add('fa-bars');
+            });
+        });
+
+
+        // --- LOGIQUE DU MODAL (inchangée) ---
+        function openModal(project) {
+            modalContent.innerHTML = `
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-white text-3xl font-bold hover:text-primary-orange transition-colors z-40 bg-dark-secondary/80 rounded-full p-2 border border-primary-orange">
+                    <i class="fas fa-times"></i>
+                </button>
+                <img src="${project.image_url}" alt="${project.title}" class="w-full h-auto max-h-96 object-cover rounded-t-xl border-b border-primary-orange">
+                
+                <div class="p-6 md:p-10">
+                    <span class="bg-primary-orange text-dark-background text-sm font-bold px-4 py-1 rounded-full uppercase mb-3 inline-block shadow-lg">
+                        <i class="fas fa-layer-group mr-1"></i> ${project.category}
+                    </span>
+                    <h3 class="text-3xl md:text-5xl font-black text-white mb-4 mt-2 leading-tight">
+                        ${project.title}
+                    </h3>
+                    
+                    <p class="text-gray-300 mb-8 leading-relaxed text-base md:text-lg">
+                        ${project.description}
+                    </p>
+
+                    <a 
+                        href="${project.link}" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        class="bg-primary-orange text-dark-background px-8 py-3 rounded-full font-semibold uppercase inline-block hover:bg-orange-600 transition-colors transform hover:scale-105 shadow-xl text-lg"
+                    >
+                        <i class="fas fa-external-link-alt mr-2"></i> Visiter le Site
+                    </a>
+                </div>
+            `;
+            projectModal.style.display = 'flex'; 
+            document.body.style.overflow = 'hidden'; 
+            
+            setTimeout(() => {
+                modalContent.style.transform = 'scale(1)';
+                modalContent.style.opacity = '1';
+            }, 10);
+        }
+
+        function closeModal() {
+            modalContent.style.transform = 'scale(0.95)';
+            modalContent.style.opacity = '0';
+            
+            setTimeout(() => {
+                projectModal.style.display = 'none';
+                document.body.style.overflow = 'auto'; 
+            }, 300);
+        }
+
+        /**
+         * Génère le HTML pour une carte de projet.
+         */
+        function createProjectCardHTML(project) {
+            // Utilisation de l'image_url pour les aperçus (fixe le problème de preview)
+            return `
+                <div 
+                    class="group relative overflow-hidden rounded-xl shadow-xl border border-gray-800 bg-dark-background/50 transition-all duration-300 hover:border-primary-orange cursor-pointer transform hover:-translate-y-1"
+                    onclick="openModal(projectsData.find(p => p.id === ${project.id}))"
+                >
+                    <img 
+                        src="${project.image_url}" 
+                        alt="${project.title}" 
+                        class="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    
+                    <div class="absolute inset-0 bg-dark-background bg-opacity-85 flex flex-col justify-end p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        <span class="text-primary-orange text-sm font-bold uppercase mb-1 flex items-center">
+                            <i class="fas fa-tag mr-2"></i> ${project.category}
+                        </span>
+                        <h3 class="text-2xl font-black text-white">
+                            ${project.title}
+                        </h3>
+                        <p class="text-sm text-gray-400 mt-2 flex items-center"><i class="fas fa-search-plus mr-2 text-primary-orange animate-pulsate"></i> Cliquez pour détails</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Fonction principale pour initialiser.
+         */
+        function initPortfolio() {
+            // 1. Charger l'image de profil
+            profileImage.src = globalConfig.profileImageUrl;
+            
+            // 2. Initialiser la grille de projets
+            let gridHTML = '';
+            projectsData.forEach(project => {
+                gridHTML += createProjectCardHTML(project);
+            });
+            projectGrid.innerHTML = gridHTML;
+            
+            // 3. Initialiser l'Intersection Observer pour les animations
+            setupIntersectionObserver();
+        }
+        
+        // --- LOGIQUE D'ANIMATION AU SCROLL (Intersection Observer, inchangée) ---
+        function setupIntersectionObserver() {
+            const animatedSections = document.querySelectorAll('.animated-section');
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, {
+                rootMargin: '0px',
+                threshold: 0.1 
+            });
+
+            animatedSections.forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        // Écouteur pour fermer le modal en cliquant en dehors
+        projectModal.addEventListener('click', closeModal);
+
+        // Initialisation du portfolio
+        window.onload = initPortfolio;
+        
+    </script>
+</body>
+</html>
